@@ -43,23 +43,6 @@ let
   nvidiaPackage = eac.nvidiaPackages.${if cfg.nvidia-driver.open then "stable" else "legacy_580"};
   nvidiaModule = if cfg.nvidia-driver.open then nvidiaPackage.open else nvidiaPackage.mod;
 
-  # The IOMMU kernel parameter is vendor-specific. Use the microcode option of
-  # the host as a CPU vendor hint; on non-x86 there is no such parameter. When
-  # the vendor is unknown on x86, pass both parameters; the kernel uses the
-  # matching one.
-  iommuParams =
-    if !pkgs.stdenv.hostPlatform.isx86 then
-      [ ]
-    else if config.hardware.cpu.amd.updateMicrocode then
-      [ "amd_iommu=on" ]
-    else if config.hardware.cpu.intel.updateMicrocode then
-      [ "intel_iommu=on" ]
-    else
-      [
-        "amd_iommu=on"
-        "intel_iommu=on"
-      ];
-
   # The system already boots through systemd-boot. Then the signed loader can
   # simply replace it, as the upstream flake does, and no extra ESP copy is
   # needed.
@@ -95,13 +78,13 @@ let
       "bpf"
     ];
 
+    # EAC checks for both iommu kernel parameters, if you're on amd and you're missing intel_iommu the launcher will fail
     boot.kernelParams = lib.mkAfter (
       [
         "lockdown=integrity"
         "iommu.passthrough=0"
-      ]
-      ++ iommuParams
-      ++ [
+        "amd_iommu=on"
+        "intel_iommu=on"
         "module.sig_enforce=1"
         "sysctl.kernel.kexec_load_disabled=1"
       ]
