@@ -23,7 +23,7 @@ Add the flake input and import the module in your NixOS configuration:
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-eac.url = "github:your-user/nix-eac";
+    nix-eac.url = "github:EvenCobra/nix-eac";
   };
 
   outputs = { nixpkgs, nix-eac, ... }: {
