@@ -59,7 +59,7 @@ let
   # (eac/modules/epic-eac.nix), without the bootloader part. This module owns
   # the boot path, so the EAC system only selects the kernel, drivers, and apps.
   eacKernelConfig = {
-    boot.kernelPackages = eac;
+    boot.kernelPackages = lib.mkForce eac;
     boot.zfs.package = lib.mkDefault eac.zfs_cachyos;
 
     hardware.nvidia = lib.mkIf nvidiaEnabled {
